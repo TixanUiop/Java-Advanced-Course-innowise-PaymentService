@@ -1,0 +1,13 @@
+server:
+  port: 8086
+spring:
+  application:
+    name: payment-service
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  kafka:
+    bootstrap-servers: localhost:9092
+  mongodb:
+    uri: mongodb://localhost:27017/payments_db
