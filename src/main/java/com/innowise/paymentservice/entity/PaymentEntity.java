@@ -35,7 +35,4 @@ public class PaymentEntity {
     private LocalDateTime timestamp;
 
     private BigDecimal paymentAmount;
-
-
-
 }

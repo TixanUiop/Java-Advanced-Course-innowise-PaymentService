@@ -45,6 +45,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(404).body(ex.getMessage());
     }
 
+    @ExceptionHandler(FailedToGetRandomNumber.class)
+    public ResponseEntity<String> handleFailedToGetRandomNumber(FailedToGetRandomNumber ex) {
+        return ResponseEntity.status(400).body("Failed to get random number");
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleOther(Exception ex) {
         return ResponseEntity.status(500).body("Internal error");

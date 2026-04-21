@@ -1,6 +1,8 @@
 package com.innowise.paymentservice.service;
 
 
+import com.innowise.paymentservice.client.RandomNumberClient;
+import com.innowise.paymentservice.config.RandomApiProperties;
 import com.innowise.paymentservice.entity.PaymentEntity;
 import com.innowise.paymentservice.entity.enums.PaymentStatus;
 import com.innowise.paymentservice.repository.PaymentRepository;
@@ -22,11 +24,16 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final Random random = new Random();
 
+    private final RandomNumberClient randomNumberClient;
+
     public PaymentEntity createPayment(String orderId, String userId, BigDecimal amount) {
         log.info("Creating payment for order: {}, user: {}, amount: {}", orderId, userId, amount);
 
-        int randomNumber = random.nextInt(100);
-        PaymentStatus status = (randomNumber % 2 == 0) ? PaymentStatus.SUCCESS : PaymentStatus.FAILED;
+
+        int number = randomNumberClient.getRandomNumber();
+        PaymentStatus status = (number % 2 == 0)
+                ? PaymentStatus.SUCCESS
+                : PaymentStatus.FAILED;
 
         PaymentEntity payment = PaymentEntity.builder()
                 .orderId(orderId)
