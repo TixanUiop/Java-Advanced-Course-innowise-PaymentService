@@ -1,23 +1,10 @@
 server:
   port: 8086
 spring:
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:docker}
   application:
     name: payment-service
-  kafka:
-    bootstrap-servers: localhost:9092
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-      properties:
-        spring.json.trusted.packages: "*"
-        spring.json.add.type.headers: false
-  liquibase:
-    enabled: true
-    change-log: classpath:db/changelog/db.changelog-master.yaml
-
-  mongodb:
-    uri: mongodb://localhost:27017/payments_db
-
 randoms:
   api:
     url: https://www.random.org/integers/?num=1&min=1&max=100&col=1&base=10&format=plain&rnd=new
