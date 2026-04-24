@@ -1,0 +1,31 @@
+spring:
+  data:
+    mongodb:
+      database: test_payment_db
+      auto-index-creation: true
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.type.mapping: payment:com.innowise.paymentservice.kafka.kafkaEvents.PaymentEventDTO
+    consumer:
+      group-id: test-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.type.mapping: payment:com.innowise.paymentservice.kafka.kafkaEvents.PaymentEventDTO
+      auto-offset-reset: earliest
+
+randoms:
+  api:
+    url: http://localhost:9561/random
+
+logging:
+  level:
+    com.innowise.paymentservice: DEBUG
+    org.springframework.kafka: INFO
+    kafka: WARN
+    org.apache.kafka: WARN

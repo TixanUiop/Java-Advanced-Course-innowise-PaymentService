@@ -1,0 +1,12 @@
+services:
+  payment-service:
+    build: .
+    container_name: payment-service
+    ports:
+      - "8083:8083"
+    networks:
+      - backend
+
+networks:
+  backend:
+    external: true

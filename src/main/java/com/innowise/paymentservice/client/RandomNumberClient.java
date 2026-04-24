@@ -3,8 +3,6 @@ package com.innowise.paymentservice.client;
 
 import com.innowise.paymentservice.config.RandomApiProperties;
 import com.innowise.paymentservice.exception.FailedToGetRandomNumber;
-import com.innowise.paymentservice.exception.PaymentException;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Recover;

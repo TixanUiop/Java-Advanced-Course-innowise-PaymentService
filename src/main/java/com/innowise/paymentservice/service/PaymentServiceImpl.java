@@ -5,6 +5,8 @@ import com.innowise.paymentservice.client.RandomNumberClient;
 import com.innowise.paymentservice.config.RandomApiProperties;
 import com.innowise.paymentservice.entity.PaymentEntity;
 import com.innowise.paymentservice.entity.enums.PaymentStatus;
+import com.innowise.paymentservice.kafka.kafkaEvents.PaymentEventDTO;
+import com.innowise.paymentservice.kafka.producer.PaymentKafkaProducer;
 import com.innowise.paymentservice.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +28,8 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final RandomNumberClient randomNumberClient;
 
+    private final PaymentKafkaProducer kafkaProducer;
+
     public PaymentEntity createPayment(String orderId, String userId, BigDecimal amount) {
         log.info("Creating payment for order: {}, user: {}, amount: {}", orderId, userId, amount);
 
@@ -45,6 +49,14 @@ public class PaymentServiceImpl implements PaymentService {
 
         PaymentEntity saved = paymentRepository.save(payment);
         log.info("Payment created with id: {}, status: {}", saved.getId(), saved.getStatus());
+
+        PaymentEventDTO event = new PaymentEventDTO(
+                saved.getOrderId(),
+                saved.getUserId(),
+                saved.getStatus().name(),
+                saved.getPaymentAmount()
+        );
+        kafkaProducer.sendPaymentEvent(event);
         return saved;
     }
 
