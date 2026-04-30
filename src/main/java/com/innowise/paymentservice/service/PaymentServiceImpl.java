@@ -50,6 +50,7 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentEntity saved = paymentRepository.save(payment);
         log.info("Payment created with id: {}, status: {}", saved.getId(), saved.getStatus());
 
+        //TODO Roll back if service fall
         PaymentEventDTO event = new PaymentEventDTO(
                 saved.getOrderId(),
                 saved.getUserId(),
