@@ -5,6 +5,7 @@ import com.innowise.paymentservice.client.RandomNumberClient;
 import com.innowise.paymentservice.config.RandomApiProperties;
 import com.innowise.paymentservice.entity.PaymentEntity;
 import com.innowise.paymentservice.entity.enums.PaymentStatus;
+import com.innowise.paymentservice.exception.KafkaEventSendException;
 import com.innowise.paymentservice.kafka.kafkaEvents.PaymentEventDTO;
 import com.innowise.paymentservice.kafka.producer.PaymentKafkaProducer;
 import com.innowise.paymentservice.repository.PaymentRepository;
@@ -50,14 +51,20 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentEntity saved = paymentRepository.save(payment);
         log.info("Payment created with id: {}, status: {}", saved.getId(), saved.getStatus());
 
-        //TODO Roll back if service fall
         PaymentEventDTO event = new PaymentEventDTO(
                 saved.getOrderId(),
                 saved.getUserId(),
                 saved.getStatus().name(),
                 saved.getPaymentAmount()
         );
-        kafkaProducer.sendPaymentEvent(event);
+        try {
+            kafkaProducer.sendPaymentEvent(event);
+            log.info("Kafka event sent successfully for payment: {}", saved.getId());
+        } catch (Exception e) {
+            log.error("Failed to send Kafka event for payment: {}", saved.getId(), e);
+            throw new KafkaEventSendException("Failed to send Kafka event for payment: " + saved.getId(), e);
+        }
+
         return saved;
     }
 

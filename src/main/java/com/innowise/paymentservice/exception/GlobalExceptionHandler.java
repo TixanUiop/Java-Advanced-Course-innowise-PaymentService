@@ -35,6 +35,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(errors);
     }
 
+    @ExceptionHandler(KafkaEventSendException.class)
+    public ResponseEntity<Map<String, String>> handleKafkaEventSend(KafkaEventSendException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("error", "Payment processing failed: " + ex.getMessage());
+        error.put("status", "ROLLED_BACK");
+        return ResponseEntity.status(500).body(error);
+    }
+
     @ExceptionHandler(InvalidRequestException.class)
     public ResponseEntity<String> handleInvalid(InvalidRequestException ex) {
         return ResponseEntity.badRequest().body(ex.getMessage());
