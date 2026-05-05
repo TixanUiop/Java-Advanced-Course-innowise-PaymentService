@@ -54,7 +54,7 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentEventDTO event = new PaymentEventDTO(
                 saved.getOrderId(),
                 saved.getUserId(),
-                saved.getStatus().name(),
+                saved.getStatus(),
                 saved.getPaymentAmount()
         );
         try {

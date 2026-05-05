@@ -13,6 +13,7 @@ spring:
       properties:
         spring.json.trusted.packages: "*"
         spring.json.add.type.headers: false
+        spring.json.used.type.id: com.innowise.paymentservice.kafka.kafkaEvents.PaymentEventDTO
   data:
     mongodb:
       uri: mongodb://localhost:27017/payments_db

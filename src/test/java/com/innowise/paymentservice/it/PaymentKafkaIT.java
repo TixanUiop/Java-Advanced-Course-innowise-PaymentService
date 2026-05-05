@@ -1,5 +1,6 @@
 package com.innowise.paymentservice.it;
 
+import com.innowise.paymentservice.entity.enums.PaymentStatus;
 import com.innowise.paymentservice.kafka.kafkaEvents.PaymentEventDTO;
 import com.innowise.paymentservice.kafka.producer.PaymentKafkaProducer;
 import org.apache.kafka.clients.consumer.Consumer;
@@ -61,7 +62,7 @@ class PaymentKafkaIT extends BaseIntegrationTest {
         PaymentEventDTO event = new PaymentEventDTO(
                 orderId,
                 "user-123",
-                "SUCCESS",
+                PaymentStatus.SUCCESS,
                 new BigDecimal("150.75")
         );
 
