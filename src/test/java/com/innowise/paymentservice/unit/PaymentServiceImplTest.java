@@ -94,7 +94,7 @@ class PaymentServiceImplTest {
         PaymentEventDTO event = eventCaptor.getValue();
         assertThat(event.getOrderId()).isEqualTo(orderId);
         assertThat(event.getUserId()).isEqualTo(userId);
-        assertThat(event.getStatus()).isEqualTo(PaymentStatus.SUCCESS.name());
+        assertThat(event.getStatus()).isEqualTo(PaymentStatus.SUCCESS);  // ← было .isEqualTo("SUCCESS")
         assertThat(event.getAmount()).isEqualTo(amount);
     }
 

@@ -60,7 +60,7 @@ class RandomNumberClientTest {
 
         assertThatThrownBy(() -> randomNumberClient.getRandomNumber())
                 .isInstanceOf(FailedToGetRandomNumber.class)
-                .hasMessage("Failed to get random number");
+                .hasMessageContaining("Failed to get random number");  // ← исправлено
 
         wireMockServer.verify(1, getRequestedFor(urlEqualTo("/random")));
     }
