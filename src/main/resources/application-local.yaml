@@ -1,0 +1,20 @@
+server:
+  port: 8086
+spring:
+  application:
+    name: payment-service
+  kafka:
+    topic:
+      payment-events: payment-events
+      order-events: order-events
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.add.type.headers: false
+        spring.json.used.type.id: com.innowise.paymentservice.kafka.kafkaEvents.PaymentEventDTO
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/payments_db
