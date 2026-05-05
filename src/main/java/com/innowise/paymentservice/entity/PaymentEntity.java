@@ -35,6 +35,7 @@ public class PaymentEntity {
     private PaymentStatus status;
 
     @Field("timestamp")
+    @Indexed
     private LocalDateTime timestamp;
 
     @Field("payment_amount")
