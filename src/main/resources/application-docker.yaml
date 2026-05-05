@@ -4,6 +4,8 @@ spring:
   application:
     name: payment-service
   kafka:
+    topic:
+      payment-events: payment-events
     bootstrap-servers: kafka:29092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
