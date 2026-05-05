@@ -71,7 +71,7 @@ class PaymentServiceImplTest {
         String userId = "user-123";
         BigDecimal amount = new BigDecimal("200.00");
 
-        when(randomNumberClient.getRandomNumber()).thenReturn(42); // even
+        when(randomNumberClient.getRandomNumber()).thenReturn(42);
         when(paymentRepository.save(any(PaymentEntity.class))).thenAnswer(invocation -> {
             PaymentEntity payment = invocation.getArgument(0);
             payment.setId("generated-id");
@@ -100,7 +100,7 @@ class PaymentServiceImplTest {
 
     @Test
     void createPaymentWithOddRandomNumberShouldCreateFailedPayment() {
-        when(randomNumberClient.getRandomNumber()).thenReturn(43); // odd
+        when(randomNumberClient.getRandomNumber()).thenReturn(43);
         when(paymentRepository.save(any(PaymentEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         PaymentEntity result = paymentService.createPayment("order-1", "user-1", BigDecimal.TEN);

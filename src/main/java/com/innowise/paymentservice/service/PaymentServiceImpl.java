@@ -1,6 +1,5 @@
 package com.innowise.paymentservice.service;
 
-
 import com.innowise.paymentservice.client.RandomNumberClient;
 import com.innowise.paymentservice.entity.PaymentEntity;
 import com.innowise.paymentservice.entity.enums.PaymentStatus;
@@ -16,20 +15,32 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Service implementation for payment operations.
+ * Handles payment creation, retrieval, and sum calculations.
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class PaymentServiceImpl implements PaymentService {
 
     private final PaymentRepository paymentRepository;
-
     private final RandomNumberClient randomNumberClient;
-
     private final PaymentKafkaProducer kafkaProducer;
 
+    /**
+     * Creates a new payment with random status (SUCCESS/FAILED) based on external API.
+     * Sends Kafka event after successful persistence.
+     *
+     * @param orderId the order ID associated with the payment
+     * @param userId the user ID who made the payment
+     * @param amount the payment amount
+     * @return the created and persisted PaymentEntity
+     * @throws KafkaEventSendException if Kafka event delivery fails (transaction rolls back)
+     */
+    @Override
     public PaymentEntity createPayment(String orderId, String userId, BigDecimal amount) {
         log.info("Creating payment for order: {}, user: {}, amount: {}", orderId, userId, amount);
-
 
         int number = randomNumberClient.getRandomNumber();
         PaymentStatus status = (number % 2 == 0)
@@ -53,6 +64,7 @@ public class PaymentServiceImpl implements PaymentService {
                 saved.getStatus(),
                 saved.getPaymentAmount()
         );
+
         try {
             kafkaProducer.sendPaymentEvent(event);
             log.info("Kafka event sent successfully for payment: {}", saved.getId());
@@ -64,8 +76,18 @@ public class PaymentServiceImpl implements PaymentService {
         return saved;
     }
 
+    /**
+     * Retrieves payments by single filter (userId, orderId, or status).
+     * Only one filter is allowed at a time.
+     *
+     * @param userId the user ID filter (optional)
+     * @param orderId the order ID filter (optional)
+     * @param status the payment status filter (optional)
+     * @return list of payments matching the filter
+     * @throws IllegalArgumentException if more than one filter is provided
+     */
+    @Override
     public List<PaymentEntity> getPayments(String userId, String orderId, PaymentStatus status) {
-
         boolean hasUser = userId != null && !userId.isBlank();
         boolean hasOrder = orderId != null && !orderId.isBlank();
         boolean hasStatus = status != null;
@@ -91,7 +113,15 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentRepository.findAll();
     }
 
-
+    /**
+     * Calculates total sum of successful payments for a specific user within a date range.
+     *
+     * @param userId the user ID
+     * @param startDate the start of the date range (inclusive)
+     * @param endDate the end of the date range (inclusive)
+     * @return total sum of successful payments
+     */
+    @Override
     public BigDecimal getTotalSumForCurrentUser(String userId, LocalDateTime startDate, LocalDateTime endDate) {
         log.info("Calculating total sum for user: {} between {} and {}", userId, startDate, endDate);
 
@@ -106,6 +136,14 @@ public class PaymentServiceImpl implements PaymentService {
         return total;
     }
 
+    /**
+     * Calculates total sum of successful payments for all users within a date range.
+     *
+     * @param startDate the start of the date range (inclusive)
+     * @param endDate the end of the date range (inclusive)
+     * @return total sum of successful payments across all users
+     */
+    @Override
     public BigDecimal getTotalSumForAllUsers(LocalDateTime startDate, LocalDateTime endDate) {
         log.info("Calculating total sum for all users between {} and {}", startDate, endDate);
 
