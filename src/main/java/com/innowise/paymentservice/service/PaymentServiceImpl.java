@@ -2,7 +2,6 @@ package com.innowise.paymentservice.service;
 
 
 import com.innowise.paymentservice.client.RandomNumberClient;
-import com.innowise.paymentservice.config.RandomApiProperties;
 import com.innowise.paymentservice.entity.PaymentEntity;
 import com.innowise.paymentservice.entity.enums.PaymentStatus;
 import com.innowise.paymentservice.exception.KafkaEventSendException;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Random;
 
 @Slf4j
 @Service
@@ -24,8 +22,6 @@ import java.util.Random;
 public class PaymentServiceImpl implements PaymentService {
 
     private final PaymentRepository paymentRepository;
-
-    private final Random random = new Random();
 
     private final RandomNumberClient randomNumberClient;
 
