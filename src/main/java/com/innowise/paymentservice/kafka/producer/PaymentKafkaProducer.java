@@ -8,8 +8,6 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
 
-import java.util.concurrent.CompletableFuture;
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -24,19 +22,20 @@ public class PaymentKafkaProducer {
         log.info("Sending payment event to topic {}: orderId={}, userId={}, status={}",
                 topic, event.getOrderId(), event.getUserId(), event.getStatus());
 
-        CompletableFuture<SendResult<String, PaymentEventDTO>> future =
-                kafkaTemplate.send(topic, event.getOrderId(), event);
+        try {
+            SendResult<String, PaymentEventDTO> result = kafkaTemplate.send(topic, event.getOrderId(), event)
+                    .get(10, java.util.concurrent.TimeUnit.SECONDS); // Ждём 10 секунд
 
-        future.whenComplete((result, ex) -> {
-            if (ex == null) {
-                log.info("Payment event sent successfully: orderId={}, offset={}, partition={}",
-                        event.getOrderId(),
-                        result.getRecordMetadata().offset(),
-                        result.getRecordMetadata().partition());
-            } else {
-                log.error("Failed to send payment event: orderId={}", event.getOrderId(), ex);
-                throw new RuntimeException("Kafka send failed for orderId: " + event.getOrderId(), ex);
-            }
-        });
+            log.info("Payment event sent successfully: orderId={}, offset={}, partition={}",
+                    event.getOrderId(),
+                    result.getRecordMetadata().offset(),
+                    result.getRecordMetadata().partition());
+        } catch (java.util.concurrent.TimeoutException e) {
+            log.error("Timeout sending payment event: orderId={}", event.getOrderId(), e);
+            throw new RuntimeException("Kafka send timeout for orderId: " + event.getOrderId(), e);
+        } catch (Exception e) {
+            log.error("Failed to send payment event: orderId={}", event.getOrderId(), e);
+            throw new RuntimeException("Kafka send failed for orderId: " + event.getOrderId(), e);
+        }
     }
 }

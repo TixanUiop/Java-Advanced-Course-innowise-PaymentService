@@ -68,12 +68,12 @@ public class PaymentServiceImpl implements PaymentService {
         try {
             kafkaProducer.sendPaymentEvent(event);
             log.info("Kafka event sent successfully for payment: {}", saved.getId());
+            return saved;
         } catch (Exception e) {
-            log.error("Failed to send Kafka event for payment: {}", saved.getId(), e);
+            log.error("Failed to send Kafka event for payment: {}, deleting payment", saved.getId(), e);
+            paymentRepository.deleteById(saved.getId());
             throw new KafkaEventSendException("Failed to send Kafka event for payment: " + saved.getId(), e);
         }
-
-        return saved;
     }
 
     /**
